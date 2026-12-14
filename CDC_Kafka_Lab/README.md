@@ -5,7 +5,7 @@ More info in the Scylla University lesson [Change Data Capture](https://universi
 ### Instructions for setting up a Scylla Cluster from this repo.
 ```
 cd CDC_Kafka_Lab
-docker-compose -f docker-compose-scylladb.yml up -d
+docker compose -f docker-compose-scylladb.yml up -d
 ```
 
 Run bash in the node:
@@ -52,7 +52,7 @@ wget -O scylla-cdc-plugin.jar https://github.com/scylladb/scylla-cdc-source-conn
 The `docker-compose-confluent.yml` file is already included in this directory with the connector jar mounted into the Kafka Connect plugin path. Launch Confluent:
 
 ```
-docker-compose -f docker-compose-confluent.yml up -d
+docker compose -f docker-compose-confluent.yml up -d
 ```
 
 Wait for Kafka Connect to be ready (returns `[]`):
@@ -112,10 +112,8 @@ docker exec broker kafka-console-consumer \
 ### Destroying the Clusters 
 ```
 cd CDC_Kafka_Lab
-docker-compose -f docker-compose-scylladb.yml kill
-docker-compose -f docker-compose-scylladb.yml rm -f
-docker-compose -f docker-compose-confluent.yml kill
-docker-compose -f docker-compose-confluent.yml rm -f
+docker compose -f docker-compose-scylladb.yml down
+docker compose -f docker-compose-confluent.yml down
 ```
 
 

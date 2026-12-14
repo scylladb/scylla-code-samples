@@ -7,6 +7,11 @@ services:
     environment:
       JANUS_PROPS_TEMPLATE: cql
       janusgraph.storage.hostname: scylla-node1
+      # ScyllaDB 2026.x enables tablets by default, and tablets don't support
+      # SimpleStrategy (JanusGraph's default), so create the keyspace with
+      # NetworkTopologyStrategy.
+      janusgraph.storage.cql.replication-strategy-class: NetworkTopologyStrategy
+      janusgraph.storage.cql.replication-strategy-options: datacenter1,3
     ports:
       - "8182:8182"
     networks:
