@@ -1,0 +1,67 @@
+# ScyllaDB University: "Migrating to ScyllaDB" lab.
+# Source databases (Cassandra, DynamoDB Local), the target (ScyllaDB with
+# Alternator), and a one-worker Spark cluster that runs the ScyllaDB Migrator.
+# Needs about 6 GB of free memory.
+
+services:
+  cassandra:
+    image: cassandra:4.1
+    container_name: cassandra
+    environment:
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    volumes:
+      - ./cql:/cql:ro
+
+  dynamodb:
+    image: amazon/dynamodb-local:2.5.3
+    container_name: dynamodb
+    command: -jar DynamoDBLocal.jar -sharedDb -inMemory
+
+  scylla:
+    image: scylladb/scylla:2026.2.1
+    container_name: scylla
+    # Alternator (the DynamoDB-compatible API) listens on port 8001.
+    command: --smp 1 --memory 1G --overprovisioned 1 --alternator-port 8001 --alternator-write-isolation only_rmw_uses_lwt
+    volumes:
+      - ./cql:/cql:ro
+
+  # Spark cluster for the Migrator: Apache's official Spark 4.0 image (Scala 2.13,
+  # Java 17), the versions ScyllaDB Migrator 2.x needs. Runs as root so the
+  # Migrator can write its savepoints into the mounted spark-data folder.
+  spark-master:
+    image: apache/spark:4.0.2-scala2.13-java17-ubuntu
+    container_name: spark-master
+    user: root
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master --host spark-master
+    environment:
+      SPARK_PUBLIC_DNS: localhost
+    ports:
+      - "8080:8080"
+      - "4040:4040"
+    volumes:
+      - ./spark-data:/app
+
+  spark-worker:
+    image: apache/spark:4.0.2-scala2.13-java17-ubuntu
+    container_name: spark-worker
+    user: root
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+    environment:
+      SPARK_WORKER_CORES: 2
+      SPARK_WORKER_MEMORY: 2G
+      SPARK_PUBLIC_DNS: localhost
+    depends_on:
+      - spark-master
+
+  # AWS CLI for the DynamoDB part. Not started by "up"; use "docker compose run --rm aws ...".
+  aws:
+    image: amazon/aws-cli:2.27.0
+    profiles: [tools]
+    environment:
+      AWS_ACCESS_KEY_ID: dummy
+      AWS_SECRET_ACCESS_KEY: dummy
+      AWS_DEFAULT_REGION: us-east-1
+    working_dir: /dynamodb
+    volumes:
+      - ./dynamodb:/dynamodb:ro
