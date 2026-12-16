@@ -1,0 +1,8 @@
+{
+  "Trips": [
+    { "PutRequest": { "Item": { "City": { "S": "New York" }, "Date": { "S": "2026-03-15" }, "Traveler": { "S": "Rick" } } } },
+    { "PutRequest": { "Item": { "City": { "S": "Nice" }, "Date": { "S": "2026-03-16" }, "Traveler": { "S": "Morty" } } } },
+    { "PutRequest": { "Item": { "City": { "S": "Tel Aviv" }, "Date": { "S": "2026-04-02" }, "Traveler": { "S": "Summer" } } } },
+    { "PutRequest": { "Item": { "City": { "S": "Nice" }, "Date": { "S": "2026-05-20" }, "Traveler": { "S": "Rust" } } } }
+  ]
+}

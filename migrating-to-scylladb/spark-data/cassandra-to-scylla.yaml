@@ -1,0 +1,36 @@
+# ScyllaDB Migrator: copy shop.users from Cassandra to ScyllaDB.
+source:
+  type: cassandra
+  host: cassandra
+  port: 9042
+  keyspace: shop
+  table: users
+  consistencyLevel: LOCAL_QUORUM
+  # Keep each cell's WRITETIME and TTL.
+  preserveTimestamps: true
+  splitCount: 8
+  connections: 4
+  fetchSize: 1000
+
+target:
+  type: scylla
+  host: scylla
+  port: 9042
+  keyspace: shop
+  table: users
+  consistencyLevel: LOCAL_QUORUM
+  connections: 4
+  stripTrailingZerosForDecimals: false
+
+savepoints:
+  path: /app/savepoints
+  intervalSeconds: 300
+
+# Used by the Validator (com.scylladb.migrator.Validator).
+validation:
+  compareTimestamps: true
+  ttlToleranceMillis: 60000
+  writetimeToleranceMillis: 1000
+  failuresToFetch: 100
+  floatingPointTolerance: 0.001
+  timestampMsTolerance: 0
