@@ -1,0 +1,28 @@
+# ScyllaDB Migrator: copy the Trips table from DynamoDB Local to ScyllaDB Alternator.
+# The Migrator creates the target table if it doesn't exist.
+source:
+  type: dynamodb
+  table: Trips
+  endpoint:
+    host: http://dynamodb
+    port: 8000
+  region: us-east-1
+  credentials:
+    accessKey: dummy
+    secretKey: dummy
+
+target:
+  type: alternator
+  table: Trips
+  endpoint:
+    host: http://scylla
+    port: 8001
+  region: us-east-1
+  credentials:
+    accessKey: dummy
+    secretKey: dummy
+  streamChanges: false
+
+savepoints:
+  path: /app/savepoints
+  intervalSeconds: 300
